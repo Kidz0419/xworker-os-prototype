@@ -526,12 +526,45 @@ button,input,textarea,select{font:inherit;color:inherit}
 .bullet-item strong{color:var(--ink)}
 
 /* =========================================================
-   PAGE 6: SHARED SKU & BRAND HUB
+   PAGE 6: SHARED SKU & BRAND ASSET HUB (Complete Master Data)
    ========================================================= */
-.hub-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:1060px}
-.hub-card{background:var(--panel);border:1px solid var(--hairline);border-radius:11px;padding:16px;display:flex;gap:14px;align-items:flex-start}
-.hub-img{width:76px;height:100px;border-radius:7px;overflow:hidden;flex-shrink:0;border:1px solid var(--hairline)}
-.hub-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hub-layout{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr;overflow:hidden}
+.hub-list-pane{
+  border-right:1px solid var(--hairline);background:var(--panel);display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.hub-filter-bar{padding:10px 12px;border-bottom:1px solid var(--hairline);display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.hub-pills{display:flex;gap:4px;flex-wrap:wrap}
+.h-pill{
+  height:23px;padding:0 8px;border-radius:5px;border:1px solid var(--hairline);background:var(--canvas);
+  color:var(--ink-2);font-size:11px;cursor:pointer;
+}
+.h-pill.on{background:var(--ink);border-color:var(--ink);color:var(--accent-ink);font-weight:500}
+.sku-list-scroll{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+.sku-list-item{
+  padding:10px;border-radius:9px;border:1px solid var(--hairline);background:var(--canvas);
+  display:flex;gap:10px;align-items:center;cursor:pointer;transition:all .14s;
+}
+.sku-list-item:hover{border-color:var(--hairline-strong);background:var(--panel)}
+.sku-list-item.on{border-color:var(--signal);background:var(--panel);box-shadow:0 2px 10px rgba(37,99,235,.08)}
+.sli-img{width:44px;height:56px;border-radius:6px;overflow:hidden;flex-shrink:0;border:1px solid var(--hairline)}
+.sli-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sku-detail-pane{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.sd-card{background:var(--panel);border:1px solid var(--hairline);border-radius:11px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sd-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sd-m{padding:10px 12px;border-radius:8px;background:var(--canvas);border:1px solid var(--hairline)}
+.sd-m .k{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase}
+.sd-m .v{font-family:var(--f-mono);font-size:16px;font-weight:600;color:var(--ink);margin-top:3px}
+.ref-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ref-box{border-radius:8px;overflow:hidden;border:1px solid var(--hairline);background:var(--canvas)}
+.ref-box img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.ref-cap{padding:5px 7px;font-size:10.5px;color:var(--ink-2);display:flex;justify-content:space-between}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:6px}
+.sp-tag{padding:4px 9px;border-radius:6px;background:var(--canvas);border:1px solid var(--hairline);font-size:11.5px;color:var(--ink)}
+.sp-tag.ban{background:rgba(201,42,62,.06);border-color:rgba(201,42,62,.24);color:var(--crimson)}
+.brand-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:1060px}
+.swatch-row{display:flex;gap:10px;align-items:center}
+.swatch{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:6px;border:1px solid var(--hairline);background:var(--canvas);font-family:var(--f-mono);font-size:11px}
+.swatch i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.1);display:inline-block}
 
 /* Modal */
 .modal-bg{
@@ -1024,21 +1057,140 @@ button,input,textarea,select{font:inherit;color:inherit}
     </section>
 
     <!-- =====================================================
-         PAGE 6: SHARED SKU & BRAND ASSET HUB
+         PAGE 6: SHARED SKU & BRAND ASSET HUB (Complete)
          ===================================================== -->
     <section class="page" id="page-hub">
       <header class="sub-top">
         <div class="sub-top-l">
-          <span style="font-weight:600;font-size:13px">SKU 与品牌共享资产底座</span>
-          <span style="color:var(--ink-3)">/</span>
-          <span style="color:var(--ink-2)">全站 AI 员工共用同一份商品、库存、素材与模板记忆</span>
+          <span style="font-weight:600;font-size:13px">SKU 与品牌资产底座</span>
+          <div class="sub-tabs">
+            <button class="st-tab on" id="htSku" onclick="setHubTab('sku')">商品 SKU 档案库</button>
+            <button class="st-tab" id="htBrand" onclick="setHubTab('brand')">品牌 DNA 与模特</button>
+            <button class="st-tab" id="htMedia" onclick="setHubTab('media')">沉淀素材库</button>
+            <button class="st-tab" id="htTpl" onclick="setHubTab('tpl')">企业复用模板</button>
+          </div>
         </div>
         <div class="sub-top-r">
+          <button class="btn-ghost" onclick="syncStoreSkus()">↻ 从店铺同步 SKU</button>
           <button class="btn-solid" onclick="openAddSkuModal()">+ 录入新 SKU</button>
         </div>
       </header>
-      <div class="scroll-body">
-        <div class="hub-grid" id="hubGrid"></div>
+
+      <!-- Hub Tab 1: SKU Master List + 360° Detail -->
+      <div class="hub-layout" id="hubSkuPane">
+        <div class="hub-list-pane">
+          <div class="hub-filter-bar">
+            <input class="field" id="skuSearchIn" placeholder="搜索 SKU 名称、ASIN 或类目..." oninput="renderHubPage()">
+            <div class="hub-pills">
+              <button class="h-pill on" id="hf-all" onclick="setHubFilter('all')">全部</button>
+              <button class="h-pill" id="hf-live" onclick="setHubFilter('live')">爆款在投</button>
+              <button class="h-pill" id="hf-warn" onclick="setHubFilter('warn')">库存预警</button>
+              <button class="h-pill" id="hf-new" onclick="setHubFilter('new')">新品待发</button>
+            </div>
+          </div>
+          <div class="sku-list-scroll" id="skuListScroll"></div>
+        </div>
+        <div class="sku-detail-pane" id="skuDetailPane"></div>
+      </div>
+
+      <!-- Hub Tab 2: Brand DNA & Model Roster -->
+      <div class="scroll-body" id="hubBrandPane" style="display:none">
+        <div class="brand-grid">
+          <div class="sd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:14px">LUNA 品牌视觉规范（Brand DNA）</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--emerald)">全站 Agent 自动继承</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-2)">视觉风格：地中海自然松弛感，自然日光与胶片微颗粒，拒绝廉价促销大红字。</div>
+            <div>
+              <div style="font-size:11px;color:var(--ink-3);margin-bottom:6px">品牌色板</div>
+              <div class="swatch-row">
+                <span class="swatch"><i style="background:#14171F"></i>#14171F</span>
+                <span class="swatch"><i style="background:#F5EFE6"></i>#F5EFE6</span>
+                <span class="swatch"><i style="background:#C97A7E"></i>#C97A7E</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--ink-3);margin-bottom:6px">商业包装字体与水印</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="sp-tag" style="font-family:var(--f-serif);font-size:14px">Instrument Serif（标题/字幕）</span>
+                <span class="sp-tag mono">LUNA 水印 · 右上安全区</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:14px">品牌专属锁定模特库（一致性锚点）</strong>
+              <button class="btn-ghost" style="height:26px;font-size:11px" onclick="toast('已打开新模特定妆上传')">+ 新增模特</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="ref-box">
+                <img src="./demo_assets/shot1.jpg" style="object-position:50% 18%" alt="">
+                <div class="ref-cap"><strong>Emma · 欧美自然风</strong><span style="color:var(--emerald)">默认锁定</span></div>
+              </div>
+              <div class="ref-box">
+                <img src="./demo_assets/shot4.jpg" style="object-position:50% 25%" alt="">
+                <div class="ref-cap"><strong>Claire · 法式优雅</strong><span style="color:var(--ink-3)">独立站专用</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hub Tab 3: Shared Media Library -->
+      <div class="scroll-body" id="hubMediaPane" style="display:none">
+        <div style="max-width:1060px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:14px">跨 Agent 沉淀素材库（含真实投放数据回流）</strong>
+            <span class="mono" style="font-size:11px;color:var(--ink-3)">支持在超级助手中直接 @ 引用</span>
+          </div>
+          <div class="vis-grid">
+            <div class="vis-card">
+              <div class="vis-img"><img src="./demo_assets/shot1.jpg" style="object-position:50% 18%" alt=""></div>
+              <div class="vis-foot">
+                <div><div style="font-size:12px;font-weight:600">Hook B · 逆光近景 15s</div><div class="mono" style="font-size:10px;color:var(--emerald)">TikTok ROAS 3.82 · CTR 2.8%</div></div>
+                <button class="btn-ghost" style="height:26px;font-size:11px" onclick="pickMention('m_hookb');toast('已引用 @Hook B 到超级助手输入框')">@ 引用</button>
+              </div>
+            </div>
+            <div class="vis-card">
+              <div class="vis-img"><img src="./demo_assets/shot3.jpg" alt=""></div>
+              <div class="vis-foot">
+                <div><div style="font-size:12px;font-weight:600">S03 · 玫瑰真丝微距版</div><div class="mono" style="font-size:10px;color:var(--ink-2)">Amazon SBV ROAS 3.20</div></div>
+                <button class="btn-ghost" style="height:26px;font-size:11px" onclick="pickMention('m_photos');toast('已引用 @主图套图 到超级助手输入框')">@ 引用</button>
+              </div>
+            </div>
+            <div class="vis-card">
+              <div class="vis-img"><img src="./demo_assets/shot4.jpg" alt=""></div>
+              <div class="vis-foot">
+                <div><div style="font-size:12px;font-weight:600">橄榄树主图 · 2K 商拍</div><div class="mono" style="font-size:10px;color:var(--ink-2)">已采用 (WAD) · Meta 在投</div></div>
+                <button class="btn-ghost" style="height:26px;font-size:11px" onclick="go('video')">做动态片</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hub Tab 4: Reusable Enterprise Templates -->
+      <div class="scroll-body" id="hubTplPane" style="display:none">
+        <div class="brand-grid">
+          <div class="sd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:13.5px">TikTok 服装 15s 爆款 4 镜模板</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--emerald)">已复用 12 次</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-2)">3s 逆光钩子 + 4s 转身动态 + 4s 面料微距 + 4s 闪购促单，自带 0 积分多语种字幕包装层。</div>
+            <div style="display:flex;justify-content:flex-end"><button class="btn-solid" onclick="go('video');openNewVideoModal()">套用给新 SKU</button></div>
+          </div>
+          <div class="sd-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:13.5px">新品冷启动全链路模板（图 + 视 + $100 测款）</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--signal)">跨 3 岗协同</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-2)">丢进 1 张商品白底图，自动产出 6 张 2K 主图、1 条 15s 视频并预配 TikTok $100 测款计划。</div>
+            <div style="display:flex;justify-content:flex-end"><button class="btn-solid" onclick="go('home');quickMission('launch')">一键启动</button></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1181,6 +1333,9 @@ const VID_LANGS = {
 
 let S = {
   page: "home",
+  hubTab: "sku",
+  hubFilter: "all",
+  selectedSkuId: "sku1",
   agentOpen: true,
   saHistory: [],
   saMentions: [],
@@ -1196,10 +1351,24 @@ let S = {
   bgJobs: [],
   missions: [],
   skus: [
-    { id:"sku1", name:"法式碎花真丝连衣裙", asin:"B0CX92K1", price:"$39.9", invDays:6, img:"./demo_assets/shot1.jpg",
+    { id:"sku1", name:"法式碎花真丝连衣裙", category:"女装 · 连衣裙", asin:"B0CX92K1", skuCode:"LN-DR-019",
+      price:"$39.9", cost:"$16.7", margin:"58%", breakEvenAcos:"38%", invDays:6, fbaQty:142, inboundQty:500, status:"warn",
+      img:"./demo_assets/shot1.jpg", refs:["./demo_assets/shot1.jpg","./demo_assets/shot3.jpg","./demo_assets/shot4.jpg"],
+      points:["双层真丝混纺 · 抗皱不透光","法式斜裁高腰 · 显瘦收腰","地中海度假高出片率"],
+      bans:["100% 绝对","医疗级","全网最低"], channels:["Amazon US","TikTok Shop","Meta"],
       amzBud:"$180/天", tkBud:"$150/天", metaBud:"$120/天", gglBud:"$80/天", amzNote:"14 词待否", tkNote:"ROAS 3.82 · 撞预算", activeAds:true },
-    { id:"sku2", name:"地中海亚麻度假套装", asin:"B0DY11M9", price:"$49.0", invDays:42, img:"./demo_assets/shot4.jpg",
-      amzBud:"$60/天", tkBud:"待开投", metaBud:"待开投", gglBud:"—", amzNote:"测款中", tkNote:"可复用碎花裙模板", activeAds:false }
+    { id:"sku2", name:"地中海亚麻度假套装", category:"女装 · 度假套装", asin:"B0DY11M9", skuCode:"LN-ST-042",
+      price:"$49.0", cost:"$18.5", margin:"62%", breakEvenAcos:"42%", invDays:42, fbaQty:680, inboundQty:0, status:"new",
+      img:"./demo_assets/shot4.jpg", refs:["./demo_assets/shot4.jpg","./demo_assets/shot1.jpg","./demo_assets/shot3.jpg"],
+      points:["100% 天然透气温润亚麻","宽松垂坠剪裁 · 适配多种身形","可拆分单穿 · 复购率高"],
+      bans:["纯手工定制","永不起球"], channels:["Amazon US"],
+      amzBud:"$60/天", tkBud:"待开投", metaBud:"待开投", gglBud:"—", amzNote:"测款中", tkNote:"可复用碎花裙模板", activeAds:false },
+    { id:"sku3", name:"复古玫瑰真丝方巾（高毛利配件）", category:"配饰 · 丝巾", asin:"B0AX77Q5", skuCode:"LN-AC-008",
+      price:"$24.9", cost:"$7.2", margin:"71%", breakEvenAcos:"48%", invDays:55, fbaQty:1120, inboundQty:0, status:"live",
+      img:"./demo_assets/shot3.jpg", refs:["./demo_assets/shot3.jpg","./demo_assets/shot1.jpg","./demo_assets/shot4.jpg"],
+      points:["16 姆米桑蚕丝细腻光泽","发带/颈巾/包饰一巾多用","附赠礼盒包装 · 送礼强转化"],
+      bans:["奢侈品同款"], channels:["Amazon US","TikTok Shop","Google PMax"],
+      amzBud:"$75/天", tkBud:"$90/天", metaBud:"$60/天", gglBud:"$50/天", amzNote:"ACOS 19.2% 健康", tkNote:"ROAS 4.10 稳定", activeAds:true }
   ],
   activeVidSkuId: "sku1",
   vidSel: 0,
@@ -2139,23 +2308,120 @@ function syncSellingPointsToVideo(){
   renderVideoPage();
 }
 
-/* Hub Page */
+/* Hub Page (Complete SKU Master + Brand DNA + Media + Templates) */
+function setHubTab(t){
+  S.hubTab = t;
+  ["sku","brand","media","tpl"].forEach(k=>{
+    document.getElementById("ht"+k[0].toUpperCase()+k.slice(1)).className = `st-tab ${k===t?'on':''}`;
+    document.getElementById("hub"+k[0].toUpperCase()+k.slice(1)+"Pane").style.display = k===t ? (k==='sku'?'grid':'block') : 'none';
+  });
+}
+function setHubFilter(f){
+  S.hubFilter = f;
+  ["all","live","warn","new"].forEach(k=> document.getElementById("hf-"+k).className = `h-pill ${k===f?'on':''}`);
+  renderHubPage();
+}
+function syncStoreSkus(){
+  toast("正在通过 Amazon SP-API & TikTok Shop API 同步最新库存、毛利与在途数据...");
+  setTimeout(()=> toast("✓ 已完成 3 个核心 SKU 的实时库存与多渠道状态同步"), 900);
+}
 function renderHubPage(){
-  document.getElementById("hubGrid").innerHTML = S.skus.map(sk=>`
-    <div class="hub-card">
-      <div class="hub-img"><img src="${sk.img}" alt=""></div>
-      <div style="flex:1">
-        <div style="font-size:14px;font-weight:600">${sk.name}</div>
-        <div class="mono" style="font-size:11px;color:var(--ink-3);margin-top:3px">ASIN ${sk.asin} · ${sk.price} · FBA 库存 ${sk.invDays} 天</div>
-        <div style="font-size:12px;color:var(--ink-2);margin-top:6px">全站共享档案：视觉主图、视频分镜与广告投放均可直接读取。</div>
-        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
-          <button class="btn-ghost" onclick="go('visual')">主图套图</button>
-          <button class="btn-ghost" onclick="switchVidSku('${sk.id}');go('video')">视频分镜</button>
-          <button class="btn-ghost" onclick="go('ads')">广告表现</button>
+  const q = (document.getElementById("skuSearchIn")?.value || "").trim().toLowerCase();
+  const filtered = S.skus.filter(sk=>{
+    if(S.hubFilter !== "all" && sk.status !== S.hubFilter) return false;
+    if(q && !sk.name.toLowerCase().includes(q) && !sk.asin.toLowerCase().includes(q) && !(sk.category||"").toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById("skuListScroll").innerHTML = filtered.map(sk=>{
+    const stTag = sk.invDays < 10
+      ? `<span class="mono" style="font-size:10px;color:var(--amber)">库存预警 ${sk.invDays}天</span>`
+      : sk.status === "new"
+        ? `<span class="mono" style="font-size:10px;color:var(--signal)">新品待发</span>`
+        : `<span class="mono" style="font-size:10px;color:var(--emerald)">稳定在投</span>`;
+    return `
+      <div class="sku-list-item ${sk.id===S.selectedSkuId?'on':''}" onclick="S.selectedSkuId='${sk.id}';renderHubPage()">
+        <div class="sli-img"><img src="${sk.img}" alt=""></div>
+        <div style="min-width:0;flex:1">
+          <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sk.name}</div>
+          <div class="mono" style="font-size:10px;color:var(--ink-3);margin-top:2px">${sk.asin} · ${sk.price} · 毛利 ${sk.margin||'60%'}</div>
+          <div style="margin-top:3px">${stTag}</div>
+        </div>
+      </div>
+    `;
+  }).join("") || `<div style="padding:20px;text-align:center;color:var(--ink-3)">无匹配 SKU</div>`;
+
+  const cur = S.skus.find(x=>x.id===S.selectedSkuId) || S.skus[0];
+  if(!cur) return;
+  const refs = cur.refs || [cur.img];
+  const points = cur.points || ["核心卖点已自动同步至全站 Agent"];
+  const bans = cur.bans || ["绝对化用语"];
+  const channels = cur.channels || ["Amazon US"];
+
+  document.getElementById("skuDetailPane").innerHTML = `
+    <div class="sd-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div>
+          <div class="mono" style="font-size:10.5px;color:var(--ink-3)">${cur.category||'跨境核心品类'} · ${cur.skuCode||'SKU'} · ASIN ${cur.asin}</div>
+          <h2 style="margin:3px 0 0;font-size:18px;font-weight:600">${cur.name}</h2>
+          <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap">
+            ${channels.map(c=>`<span class="sp-tag mono" style="font-size:10px">${c}</span>`).join("")}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn-ghost" onclick="pickMention('m_${cur.id}');toast('已 @ 引用「${cur.name}」到超级助手')">@ 给超级助手</button>
+          <button class="btn-solid" onclick="switchVidSku('${cur.id}');go('video')">去视频台创作 →</button>
+        </div>
+      </div>
+
+      <div class="sd-metrics">
+        <div class="sd-m"><div class="k">售价 / 成本</div><div class="v">${cur.price} <span style="font-size:11px;color:var(--ink-3)">/ ${cur.cost||'$15'}</span></div></div>
+        <div class="sd-m"><div class="k">毛利率 / 盈亏 ACOS</div><div class="v" style="color:var(--emerald)">${cur.margin||'60%'} <span style="font-size:11px;color:var(--ink-3)">(${cur.breakEvenAcos||'40%'})</span></div></div>
+        <div class="sd-m"><div class="k">FBA 可售库存</div><div class="v" style="color:${cur.invDays<10?'var(--amber)':'var(--ink)'}">${cur.fbaQty||300} 件 <span style="font-size:11px">(${cur.invDays}天)</span></div></div>
+        <div class="sd-m"><div class="k">在途补货</div><div class="v">${cur.inboundQty||0} 件</div></div>
+      </div>
+    </div>
+
+    <div class="sd-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:13px">AI 视觉参考图组（Reference Pack · 视觉/视频 Agent 强制锁参）</strong>
+        <button class="btn-ghost" style="height:26px;font-size:11px" onclick="go('visual')">去视觉主图台补充 →</button>
+      </div>
+      <div class="ref-strip">
+        ${refs.map((r,i)=>`
+          <div class="ref-box">
+            <img src="${r}" alt="">
+            <div class="ref-cap"><span>参考图 0${i+1}</span><span style="color:var(--emerald)">已锁定</span></div>
+          </div>
+        `).join("")}
+        <div class="ref-box" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--ink-3);min-height:120px" onclick="toast('已打开本地多角度参考图上传')">
+          <span style="font-size:18px">+</span><span style="font-size:11px">添加参考图</span>
         </div>
       </div>
     </div>
-  `).join("");
+
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px">
+      <div class="sd-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:13px">核心卖点知识（供视频脚本 & Listing 自动调用）</strong>
+          <button class="btn-ghost" style="height:24px;font-size:10.5px" onclick="addSellingPoint('${cur.id}')">+ 加卖点</button>
+        </div>
+        <div class="tag-cloud">${points.map(pt=>`<span class="sp-tag">✦ ${pt}</span>`).join("")}</div>
+      </div>
+      <div class="sd-card">
+        <strong style="font-size:13px">平台合规禁词护栏（防封链 / 拒审）</strong>
+        <div class="tag-cloud">${bans.map(b=>`<span class="sp-tag ban">✕ ${b}</span>`).join("")}</div>
+      </div>
+    </div>
+  `;
+}
+function addSellingPoint(skuId){
+  const sk = S.skus.find(x=>x.id===skuId);
+  if(!sk) return;
+  sk.points = sk.points || [];
+  sk.points.push("轻量化旅行收纳 · 免熨烫");
+  renderHubPage();
+  toast("已新增核心卖点，视频制片与 Listing Agent 将自动同步");
 }
 
 /* Modals */
@@ -2179,8 +2445,12 @@ function confirmAddSku(){
   const name = document.getElementById("newSkuName").value.trim() || "法式真丝方领衬衫";
   const price = document.getElementById("newSkuPrice").value.trim() || "$45.0";
   const asin = document.getElementById("newSkuAsin").value.trim() || "B0EZ88N2";
-  S.skus.push({ id:"sku_"+Date.now(), name, asin, price, invDays:30, img:"./demo_assets/shot3.jpg",
+  const newId = "sku_"+Date.now();
+  S.skus.push({ id:newId, name, category:"女装 · 新品", asin, skuCode:"LN-NEW-01", price, cost:"$16.0", margin:"64%", breakEvenAcos:"44%",
+    invDays:30, fbaQty:400, inboundQty:200, status:"new", img:"./demo_assets/shot3.jpg", refs:["./demo_assets/shot3.jpg","./demo_assets/shot1.jpg"],
+    points:["桑蚕丝亲肤垂坠","法式复古方领显锁骨"], bans:["绝对化用语"], channels:["Amazon US"],
     amzBud:"待开投", tkBud:"待开投", metaBud:"—", gglBud:"—", amzNote:"新建 SKU", tkNote:"可一键生片", activeAds:false });
+  S.selectedSkuId = newId;
   closeModal("addSkuModal");
   toast(`新 SKU「${name}」已录入共享底座，全部 Agent 均可立即调用`);
   renderAll();
