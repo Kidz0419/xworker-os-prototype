@@ -312,14 +312,64 @@ button,input,textarea,select{font:inherit;color:inherit}
   display:flex;flex-direction:column;min-height:0;
   background:radial-gradient(ellipse 60% 50% at 50% 45%, rgba(255,255,255,0.03) 0%, transparent 70%), var(--canvas);
 }
-.vp-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.vp-area{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 12px;gap:8px;position:relative}
+.vp-toolbar{
+  display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:7px;
+  background:var(--panel);border:1px solid var(--hairline);z-index:10;
+}
+.vt-btn{
+  height:24px;padding:0 10px;border-radius:5px;border:none;background:transparent;
+  color:var(--ink-2);font-size:11px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .14s;
+}
+.vt-btn:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.vt-btn.on{background:var(--elevated);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hairline-strong)}
+.vt-btn.accent{color:#93C5FD}
 .phone-vp{
-  height:100%;max-height:100%;aspect-ratio:9/16;border-radius:10px;overflow:hidden;position:relative;
+  flex:1;min-height:0;max-height:calc(100% - 34px);aspect-ratio:9/16;border-radius:10px;overflow:hidden;position:relative;
   background:#08090B;box-shadow:0 20px 56px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1);
 }
+.phone-vp.inpaint-mode{cursor:crosshair;box-shadow:0 0 0 1.5px var(--signal), 0 20px 56px rgba(0,0,0,.6)}
 .phone-vp img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease, filter .3s ease}
 .phone-vp.playing img{animation:pan 5s ease-in-out infinite alternate}
 @keyframes pan{0%{transform:scale(1.02)}100%{transform:scale(1.11) translate(-1.5%,-1.5%)}}
+/* Direct-editable overlays on canvas */
+.editable-hit{cursor:pointer;transition:outline .15s, background .15s}
+.editable-hit:hover{outline:1px dashed rgba(255,255,255,.75);outline-offset:2px}
+/* Inpaint pin & popover */
+.inpaint-pin{
+  position:absolute;width:28px;height:28px;border-radius:50%;border:2px solid #fff;
+  background:rgba(59,130,246,.35);box-shadow:0 0 0 6px rgba(59,130,246,.2);
+  transform:translate(-50%,-50%);z-index:15;pointer-events:none;display:none;
+}
+.inpaint-pop{
+  position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);z-index:20;
+  background:rgba(19,22,27,.95);backdrop-filter:blur(12px);border:1px solid var(--signal);
+  border-radius:9px;padding:10px;display:none;flex-direction:column;gap:7px;box-shadow:0 12px 32px rgba(0,0,0,.65);
+}
+.inpaint-pop.show{display:flex}
+.ver-compare-bar{
+  position:absolute;top:9px;right:9px;z-index:14;display:none;gap:3px;
+  background:rgba(12,14,17,.75);padding:2px;border-radius:5px;border:1px solid var(--hairline-strong);backdrop-filter:blur(8px);
+}
+.ver-compare-bar.show{display:inline-flex}
+.vc-btn{
+  font-family:var(--f-mono);font-size:9.5px;padding:2px 6px;border-radius:3px;border:none;
+  background:transparent;color:var(--ink-2);cursor:pointer;
+}
+.vc-btn.on{background:var(--ink);color:var(--canvas);font-weight:600}
+.add-shot-btn{
+  border-radius:7px;border:1px dashed var(--hairline-strong);background:rgba(255,255,255,.015);
+  color:var(--ink-3);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:11px;transition:all .15s;min-width:68px;
+}
+.add-shot-btn:hover{border-color:var(--ink-2);color:var(--ink);background:var(--elevated)}
+.clip-del{
+  opacity:0;border:none;background:rgba(12,14,17,.72);color:var(--ink-2);width:18px;height:18px;
+  border-radius:4px;font-size:10px;cursor:pointer;display:grid;place-items:center;transition:opacity .15s;
+}
+.clip:hover .clip-del{opacity:1}
+.clip-del:hover{color:var(--crimson);background:rgba(229,83,83,.18)}
+.dirty-btn{background:var(--signal)!important;border-color:var(--signal)!important;color:#fff!important}
 .vp-badge{
   position:absolute;top:9px;left:9px;font-family:var(--f-mono);font-size:9px;padding:2px 6px;border-radius:4px;
   background:rgba(12,14,17,.62);border:1px solid rgba(255,255,255,.15);color:var(--amber);backdrop-filter:blur(8px);
@@ -641,13 +691,42 @@ button,input,textarea,select{font:inherit;color:inherit}
         <div class="vid-mid">
           <div class="vid-stage">
             <div class="vp-area">
-              <div class="phone-vp" id="phoneVp">
+              <!-- Clear Visual Edit Toolbar above Canvas -->
+              <div class="vp-toolbar">
+                <button class="vt-btn on" id="toolSelect" onclick="setCanvasTool('select')">预览与点选改字</button>
+                <button class="vt-btn accent" id="toolInpaint" onclick="setCanvasTool('inpaint')">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                  点击画面局部重绘
+                </button>
+                <button class="vt-btn" onclick="switchVidTab('pack');toast('可直接修改右侧商业图层，或直接点击画面里的价格/字幕')">改价格与字幕 (0分)</button>
+              </div>
+
+              <div class="phone-vp" id="phoneVp" onclick="onCanvasClick(event)">
                 <img id="vpImg" src="./demo_assets/shot1.jpg" alt="">
+                <div class="inpaint-pin" id="inpaintPin"></div>
+                <!-- Inline Inpaint Popover -->
+                <div class="inpaint-pop" id="inpaintPop" onclick="event.stopPropagation()">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px">
+                    <strong style="color:var(--ink)">局部重绘选中区域</strong>
+                    <button style="border:none;background:none;color:var(--ink-3);cursor:pointer" onclick="closeInpaint()">✕</button>
+                  </div>
+                  <input class="field" id="inpaintInput" placeholder="改成什么？如：换成巴黎日落街头背景..." onkeydown="if(event.key==='Enter') applyInpaint()">
+                  <div style="display:flex;gap:4px;flex-wrap:wrap">
+                    <button class="sa-q" onclick="document.getElementById('inpaintInput').value='把背景换成巴黎日落街头';applyInpaint()">巴黎日落</button>
+                    <button class="sa-q" onclick="document.getElementById('inpaintInput').value='把裙子色调调成暖香槟色';applyInpaint()">暖香槟色</button>
+                  </div>
+                  <button class="btn-solid" style="height:26px;justify-content:center" onclick="applyInpaint()">局部重绘 · 28 积分</button>
+                </div>
+
                 <div class="vp-badge" id="vpBadge">ANIMATIC · DRAFT</div>
-                <div class="vp-price"><span class="d" id="vpDisc">SUMMER 50% OFF</span><span class="v" id="vpPrice">$39.9</span></div>
+                <div class="ver-compare-bar" id="verCompareBar"></div>
+                <div class="vp-price editable-hit" title="点击直接修改价格与折扣（0 积分）" onclick="event.stopPropagation();focusOverlayEdit('vidPriceIn')">
+                  <span class="d" id="vpDisc">SUMMER 50% OFF</span>
+                  <span class="v" id="vpPrice">$39.9</span>
+                </div>
                 <div class="vp-grad"></div>
-                <div class="vp-sub" id="vpSub">Sunlit French silk, made for coastal afternoons.</div>
-                <div class="vp-cta" id="vpCta">SHOP THE COLLECTION</div>
+                <div class="vp-sub editable-hit" id="vpSub" title="点击直接修改字幕（0 积分）" onclick="event.stopPropagation();focusOverlayEdit('vidSubIn')">Sunlit French silk, made for coastal afternoons.</div>
+                <div class="vp-cta editable-hit" id="vpCta" title="点击修改行动引导" onclick="event.stopPropagation();focusOverlayEdit('vidDiscIn')">SHOP THE COLLECTION</div>
               </div>
             </div>
             <div class="vid-transport">
@@ -655,24 +734,36 @@ button,input,textarea,select{font:inherit;color:inherit}
                 <button class="btn-solid" style="height:24px;padding:0 10px" id="vidPlayBtn" onclick="toggleVidPlay()">▶ 预演</button>
                 <span class="mono" style="font-size:11px;color:var(--ink-2)" id="vidTc">00:00.0 / 00:15.0</span>
               </div>
-              <span class="mono" style="font-size:10.5px;color:var(--ink-3)">9:16 · 1080×1920 · 空格键播放</span>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-3)">提示：点画面价格/字幕可直接修改 · 空格键预演</span>
             </div>
           </div>
 
           <aside class="vid-insp">
             <div class="insp-nav">
-              <button class="insp-tab on" id="vtShot" onclick="switchVidTab('shot')">单镜控制</button>
+              <button class="insp-tab on" id="vtShot" onclick="switchVidTab('shot')">修改当前镜头</button>
               <button class="insp-tab" id="vtPack" onclick="switchVidTab('pack')">商业图层 · 0分</button>
             </div>
             <div class="insp-body" id="vpShotBody">
               <div>
                 <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-bottom:5px">
-                  <span>画面描述</span><span class="mono" id="vpShotMeta">S01 · 3.0s</span>
+                  <span>画面内容修改</span><span class="mono" id="vpShotMeta">S01 · 3.0s</span>
                 </div>
-                <textarea class="field" style="min-height:56px;resize:none" id="vpPrompt" oninput="S.shots[S.vidSel].prompt=this.value"></textarea>
+                <textarea class="field" style="min-height:50px;resize:none" id="vpPrompt" oninput="markShotDirty(this.value)"></textarea>
               </div>
               <div>
-                <div style="font-size:11px;color:var(--ink-3);margin-bottom:5px">黄金开头 Hook 变体（广告数据实时回传）</div>
+                <div style="font-size:11px;color:var(--ink-3);margin-bottom:5px">光影与色调（实时预览，0 积分）</div>
+                <div class="seg-row" id="moodGrid"></div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink-3);margin-bottom:5px">镜头时长（轨道与总价联动）</div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px" id="durGrid"></div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink-3);margin-bottom:5px">运镜方式</div>
+                <div class="seg-row" id="camGrid"></div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink-3);margin-bottom:5px">黄金开头 Hook 变体</div>
                 <div class="seg-row">
                   <button class="seg-btn" id="hkA" onclick="setVidHook('A')">Hook A · 海岸远景</button>
                   <button class="seg-btn on" id="hkB" onclick="setVidHook('B')">Hook B · 逆光近景 ★</button>
@@ -680,10 +771,10 @@ button,input,textarea,select{font:inherit;color:inherit}
               </div>
               <div>
                 <div style="font-size:11px;color:var(--ink-3);margin-bottom:5px">本镜模型路由（单镜实时计价）</div>
-                <div style="display:flex;flex-direction:column;gap:5px" id="vidModelList"></div>
+                <div style="display:flex;flex-direction:column;gap:4px" id="vidModelList"></div>
               </div>
               <div style="margin-top:auto">
-                <button class="btn-ghost" style="width:100%;justify-content:center" id="retakeSingleBtn" onclick="retakeSingleShot()">↻ 就地异步重拍本镜</button>
+                <button class="btn-ghost" style="width:100%;justify-content:center" id="retakeSingleBtn" onclick="retakeSingleShot()">↻ 应用修改并重拍本镜</button>
               </div>
             </div>
 
@@ -1016,11 +1107,12 @@ let S = {
   vidT: 0,
   vidRendered: false,
   vidHook: "B",
+  canvasTool: "select",
   shots: [
-    { code:"S01", title:"黄金开头 · 海岸回眸", start:0, dur:3, img:"./demo_assets/shot1.jpg", pos:"50% 22%", model:"wan", prompt:"金色午后海边石阶露台，模特穿法式碎花真丝裙回眸微笑。", sub:VID_LANGS.en.subs[0], vers:["v1"], activeVer:0, busy:false },
-    { code:"S02", title:"动态展示 · 裙摆飘动", start:3, dur:4, img:"./demo_assets/shot1.jpg", pos:"50% 72%", model:"minimax", prompt:"中景跟拍模特轻盈转身，真丝碎花裙摆在阳光下自然舒展。", sub:VID_LANGS.en.subs[1], vers:["v1"], activeVer:0, busy:false },
-    { code:"S03", title:"面料质感 · 印花微距", start:7, dur:4, img:"./demo_assets/shot3.jpg", pos:"50% 50%", model:"seedance", prompt:"85mm 微距缓慢推近法式碎花真丝纹理与细腻光泽。", sub:VID_LANGS.en.subs[2], vers:["v1"], activeVer:0, busy:false },
-    { code:"S04", title:"穿搭定格 · 转化收尾", start:11, dur:4, img:"./demo_assets/shot4.jpg", pos:"50% 42%", model:"wan", prompt:"橄榄树与暖白石墙前优雅落座定格，承接价格与行动引导。", sub:VID_LANGS.en.subs[3], vers:["v1"], activeVer:0, busy:false }
+    { code:"S01", title:"黄金开头 · 海岸回眸", start:0, dur:3, img:"./demo_assets/shot1.jpg", pos:"50% 22%", model:"wan", cam:"缓推入画", mood:"natural", dirty:false, prompt:"金色午后海边石阶露台，模特穿法式碎花真丝裙回眸微笑。", sub:VID_LANGS.en.subs[0], vers:[{lbl:"v1",filter:"none"}], activeVer:0, busy:false },
+    { code:"S02", title:"动态展示 · 裙摆飘动", start:3, dur:4, img:"./demo_assets/shot1.jpg", pos:"50% 72%", model:"minimax", cam:"环绕跟拍", mood:"natural", dirty:false, prompt:"中景跟拍模特轻盈转身，真丝碎花裙摆在阳光下自然舒展。", sub:VID_LANGS.en.subs[1], vers:[{lbl:"v1",filter:"none"}], activeVer:0, busy:false },
+    { code:"S03", title:"面料质感 · 印花微距", start:7, dur:4, img:"./demo_assets/shot3.jpg", pos:"50% 50%", model:"seedance", cam:"微距推进", mood:"natural", dirty:false, prompt:"85mm 微距缓慢推近法式碎花真丝纹理与细腻光泽。", sub:VID_LANGS.en.subs[2], vers:[{lbl:"v1",filter:"none"}], activeVer:0, busy:false },
+    { code:"S04", title:"穿搭定格 · 转化收尾", start:11, dur:4, img:"./demo_assets/shot4.jpg", pos:"50% 42%", model:"wan", cam:"定格特写", mood:"natural", dirty:false, prompt:"橄榄树与暖白石墙前优雅落座定格，承接价格与行动引导。", sub:VID_LANGS.en.subs[3], vers:[{lbl:"v1",filter:"none"}], activeVer:0, busy:false }
   ],
   photos: [
     { id:"ph1", title:"主图 01 · 海景露台全身", img:"./demo_assets/shot1.jpg", pos:"50% 25%", adopted:true },
@@ -1361,10 +1453,25 @@ function renderMissions(){
   `).join("");
 }
 
+const MOODS = [
+  { id:"natural", name:"自然日光", filter:"none" },
+  { id:"sunset",  name:"日落暖金", filter:"sepia(.28) saturate(1.3) brightness(1.03)" },
+  { id:"film",    name:"胶片复古", filter:"contrast(1.12) saturate(.88) sepia(.12)" },
+  { id:"crisp",   name:"清透高光", filter:"brightness(1.08) contrast(1.06) saturate(1.12)" }
+];
+const CAMS = ["缓推入画", "环绕跟拍", "微距推进", "定格特写"];
+const totalVidDur = () => S.shots.reduce((a,s)=>a+s.dur,0);
+function recalcShotStarts(){
+  let cur = 0;
+  S.shots.forEach((s,i)=>{ s.code = `S0${i+1}`; s.start = cur; cur += s.dur; });
+}
+
 /* Video Page */
 function renderVideoPage(){
+  recalcShotStarts();
+  if(S.vidSel >= S.shots.length) S.vidSel = S.shots.length - 1;
   const sel = document.getElementById("vidSkuSelect");
-  sel.innerHTML = S.skus.map(sk=>`<option value="${sk.id}" ${sk.id===S.activeVidSkuId?'selected':''}>${sk.name} · 15s</option>`).join("");
+  sel.innerHTML = S.skus.map(sk=>`<option value="${sk.id}" ${sk.id===S.activeVidSkuId?'selected':''}>${sk.name} · ${totalVidDur()}s</option>`).join("");
   const tot = vidTotal();
   const rBtn = document.getElementById("vidRenderBtn");
   rBtn.textContent = S.vidRendered ? "✓ 采用并导出成片（WAD）" : `精渲成片 · ${tot} 积分`;
@@ -1375,46 +1482,162 @@ function renderVideoPage(){
   document.getElementById("vpShotMeta").textContent = `${cur.code} · ${cur.dur}.0s`;
   document.getElementById("vpPrompt").value = cur.prompt;
   document.getElementById("vidSubIn").value = cur.sub;
-  document.getElementById("retakeSingleBtn").textContent = `↻ 就地异步重拍 ${cur.code} · ${shotCost(cur)} 积分`;
+  const rtBtn = document.getElementById("retakeSingleBtn");
+  rtBtn.textContent = cur.dirty ? `✦ 应用修改并重拍 ${cur.code} · ${shotCost(cur)} 积分` : `↻ 重拍 ${cur.code} 生成新版本 · ${shotCost(cur)} 积分`;
+  rtBtn.className = `btn-ghost ${cur.dirty?'dirty-btn':''}`;
 
+  document.getElementById("moodGrid").innerHTML = MOODS.map(m=>
+    `<button class="seg-btn ${cur.mood===m.id?'on':''}" onclick="setShotMood('${m.id}')">${m.name}</button>`
+  ).join("");
+  document.getElementById("durGrid").innerHTML = [2,3,4,5].map(d=>
+    `<button class="seg-btn mono ${cur.dur===d?'on':''}" onclick="setShotDur(${d})">${d}s</button>`
+  ).join("");
+  document.getElementById("camGrid").innerHTML = CAMS.map(c=>
+    `<button class="seg-btn ${cur.cam===c?'on':''}" onclick="setShotCam('${c}')">${c}</button>`
+  ).join("");
   document.getElementById("vidModelList").innerHTML = Object.values(MODELS).map(m=>`
-    <button class="seg-btn ${cur.model===m.id?'on':''}" style="justify-content:space-between;padding:0 10px" onclick="S.shots[S.vidSel].model='${m.id}';renderAll()">
+    <button class="seg-btn ${cur.model===m.id?'on':''}" style="justify-content:space-between;padding:0 10px" onclick="S.shots[S.vidSel].model='${m.id}';S.shots[S.vidSel].dirty=true;renderAll()">
       <span>${m.name} (${m.spec})</span><span class="mono">${Math.ceil(m.rate*cur.dur)}分</span>
     </button>
   `).join("");
 
   const img = document.getElementById("vpImg");
   img.src = cur.img; img.style.objectPosition = cur.pos;
-  img.style.filter = (S.vidSel===0 && S.vidHook==="B") ? "contrast(1.06) saturate(1.14) brightness(1.03)" : "none";
+  const moodF = MOODS.find(m=>m.id===cur.mood)?.filter || "none";
+  const verF = cur.vers[cur.activeVer]?.filter || "none";
+  const hookF = (S.vidSel===0 && S.vidHook==="B") ? "contrast(1.05) saturate(1.1)" : "none";
+  img.style.filter = [moodF, verF, hookF].filter(x=>x && x!=="none").join(" ") || "none";
   document.getElementById("vpSub").textContent = cur.sub;
   document.getElementById("vpBadge").textContent = S.vidRendered ? "HD FINAL" : "ANIMATIC · DRAFT";
   document.getElementById("vpBadge").className = `vp-badge ${S.vidRendered?'hd':''}`;
 
+  // Version Compare Bar on Canvas when >1 versions exist
+  const vcb = document.getElementById("verCompareBar");
+  if(cur.vers.length > 1){
+    vcb.className = "ver-compare-bar show";
+    vcb.innerHTML = cur.vers.map((v,vi)=>
+      `<button class="vc-btn ${vi===cur.activeVer?'on':''}" onclick="event.stopPropagation();switchShotVer(${S.vidSel},${vi})">${v.lbl}</button>`
+    ).join("");
+  } else {
+    vcb.className = "ver-compare-bar";
+  }
+
+  // Dynamic Filmstrip with proportional widths + Add Shot button
   const strip = document.getElementById("vidStrip");
   const ph = document.getElementById("vidPlayhead");
+  strip.style.gridTemplateColumns = S.shots.map(s=>`${s.dur}fr`).join(" ") + " 72px";
   strip.innerHTML = ""; strip.appendChild(ph);
   S.shots.forEach((s,i)=>{
     const d = document.createElement("div");
     d.className = `clip ${i===S.vidSel?'sel':''}`;
     d.onclick = ()=>{ S.vidSel=i; S.vidT=s.start; renderVideoPage(); updateVidPlayhead(); };
+    const verChips = s.vers.map((v,vi)=>
+      `<span class="mono" style="font-size:9px;padding:1px 4px;border-radius:3px;background:${vi===s.activeVer?'var(--ink)':'rgba(12,14,17,.7)'};color:${vi===s.activeVer?'var(--canvas)':'var(--ink-2)'}" onclick="event.stopPropagation();switchShotVer(${i},${vi})">${v.lbl}</span>`
+    ).join("");
     d.innerHTML = `
       <img src="${s.img}" style="object-position:${s.pos}" alt="">
       <div class="scrim"></div>
       ${s.busy ? `<div class="clip-busy"><div class="spin"></div><span>RETAKING ${s.code}</span></div>` : ""}
       <div class="in">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="mono" style="font-size:10px;font-weight:600">${s.code} · 00:${String(s.start).padStart(2,'0')}</span>
-          <span class="mono" style="font-size:9.5px;background:rgba(12,14,17,.7);padding:1px 5px;border-radius:3px">${s.vers[s.activeVer]}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <span class="mono" style="font-size:10px;font-weight:600">${s.code} · ${s.dur}s</span>
+          <div style="display:inline-flex;align-items:center;gap:3px">${verChips}${S.shots.length>1?`<button class="clip-del" title="删除此镜" onclick="event.stopPropagation();deleteShot(${i})">✕</button>`:""}</div>
         </div>
         <div>
-          <div style="font-size:11.5px;font-weight:500">${s.title}</div>
-          <div class="mono" style="font-size:9.5px;color:var(--ink-2)">${MODELS[s.model].name} · ${S.vidRendered?'HD':shotCost(s)+'分'}</div>
+          <div style="font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.title}</div>
+          <div class="mono" style="font-size:9.5px;color:var(--ink-2)">${MODELS[s.model].name} · ${s.dirty?'待重拍':(S.vidRendered?'HD':shotCost(s)+'分')}</div>
         </div>
       </div>
     `;
     strip.appendChild(d);
   });
+
+  // Add Shot Slot
+  const addBtn = document.createElement("button");
+  addBtn.className = "add-shot-btn";
+  addBtn.onclick = addNewShot;
+  addBtn.innerHTML = `<span style="font-size:16px;line-height:1">+</span><span>加一镜</span>`;
+  strip.appendChild(addBtn);
+
   updateVidPlayhead();
+}
+
+function setCanvasTool(tool){
+  S.canvasTool = tool;
+  document.getElementById("toolSelect").className = `vt-btn ${tool==='select'?'on':''}`;
+  document.getElementById("toolInpaint").className = `vt-btn accent ${tool==='inpaint'?'on':''}`;
+  document.getElementById("phoneVp").classList.toggle("inpaint-mode", tool==='inpaint');
+  if(tool==='inpaint'){
+    toast("局部重绘模式已开启：直接在视频画面上点击任意区域即可修改");
+  } else {
+    closeInpaint();
+  }
+}
+function onCanvasClick(e){
+  if(S.canvasTool !== "inpaint") return;
+  const vp = document.getElementById("phoneVp");
+  const r = vp.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * 100;
+  const y = ((e.clientY - r.top) / r.height) * 100;
+  const pin = document.getElementById("inpaintPin");
+  pin.style.left = `${x}%`; pin.style.top = `${y}%`; pin.style.display = "block";
+  document.getElementById("inpaintPop").classList.add("show");
+  document.getElementById("inpaintInput").focus();
+}
+function closeInpaint(){
+  document.getElementById("inpaintPin").style.display = "none";
+  document.getElementById("inpaintPop").classList.remove("show");
+}
+function applyInpaint(){
+  const txt = document.getElementById("inpaintInput").value.trim() || "优化选中区域光影";
+  closeInpaint();
+  setCanvasTool("select");
+  const s = S.shots[S.vidSel];
+  S.bal -= 28; s.busy = true;
+  renderAll();
+  addBgJob(`局部重绘 ${s.code}`, 1300, ()=>{
+    s.busy = false; s.dirty = false;
+    const newFilter = txt.includes("巴黎") || txt.includes("日落") ? "sepia(.32) saturate(1.35) contrast(1.06)" : "hue-rotate(-14deg) saturate(1.18) brightness(1.04)";
+    s.vers.push({ lbl:`v${s.vers.length+1}`, filter:newFilter });
+    s.activeVer = s.vers.length - 1;
+    toast(`局部重绘完成（28分），已生成 ${s.vers[s.activeVer].lbl}，可在画面右上角对比 v1/v2`);
+    renderAll();
+  });
+}
+function focusOverlayEdit(inputId){
+  switchVidTab("pack");
+  const el = document.getElementById(inputId);
+  if(el){ el.focus(); el.select(); }
+  toast("已定位到对应商业图层，修改后 0 积分实时生效");
+}
+function markShotDirty(val){
+  S.shots[S.vidSel].prompt = val;
+  S.shots[S.vidSel].dirty = true;
+  const rtBtn = document.getElementById("retakeSingleBtn");
+  rtBtn.textContent = `✦ 应用修改并重拍 ${S.shots[S.vidSel].code} · ${shotCost(S.shots[S.vidSel])} 积分`;
+  rtBtn.className = "btn-ghost dirty-btn";
+}
+function setShotMood(m){ S.shots[S.vidSel].mood = m; renderVideoPage(); toast("已实时切换光影色调（0 积分）"); }
+function setShotDur(d){ S.shots[S.vidSel].dur = d; S.shots[S.vidSel].dirty = true; renderAll(); toast(`已调整 ${S.shots[S.vidSel].code} 时长为 ${d}s，轨道与报价已联动更新`); }
+function setShotCam(c){ S.shots[S.vidSel].cam = c; S.shots[S.vidSel].dirty = true; renderVideoPage(); toast(`运镜已改为「${c}」`); }
+function switchShotVer(idx, vi){ S.vidSel = idx; S.shots[idx].activeVer = vi; renderVideoPage(); toast(`正在对比 ${S.shots[idx].code} 的 ${S.shots[idx].vers[vi].lbl} 版本`); }
+function addNewShot(){
+  const n = S.shots.length + 1;
+  S.shots.push({
+    code:`S0${n}`, title:`新增镜头 · 细节补充`, start:0, dur:3, img:"./demo_assets/shot3.jpg", pos:"50% 50%",
+    model:"wan", cam:"缓推入画", mood:"natural", dirty:true, prompt:"补充展示产品包装与品牌吊牌质感。",
+    sub:"Complimentary gift packaging included.", vers:[{lbl:"v1",filter:"none"}], activeVer:0, busy:false
+  });
+  S.vidSel = S.shots.length - 1;
+  renderAll();
+  toast(`已添加新镜头 S0${n}，可直接编辑画面或调整时长`);
+}
+function deleteShot(idx){
+  if(S.shots.length <= 1) return;
+  S.shots.splice(idx, 1);
+  S.vidSel = Math.max(0, idx - 1);
+  renderAll();
+  toast("已删除该镜头并重新计算全片时长与报价");
 }
 
 function switchVidTab(t){
@@ -1456,9 +1679,11 @@ function retakeSingleShot(){
   const c = shotCost(s);
   S.bal -= c; s.busy = true;
   renderAll();
-  addBgJob(`视频 Agent 重拍 ${s.code}`, 1600, ()=>{
-    s.busy = false; s.vers.push(`v${s.vers.length+1}`); s.activeVer = s.vers.length - 1;
-    toast(`${s.code} 异步重拍完成，已更新至 ${s.vers[s.activeVer]}`);
+  addBgJob(`视频 Agent 重拍 ${s.code}`, 1500, ()=>{
+    s.busy = false; s.dirty = false;
+    s.vers.push({ lbl:`v${s.vers.length+1}`, filter:"brightness(1.06) contrast(1.05)" });
+    s.activeVer = s.vers.length - 1;
+    toast(`${s.code} 重拍完成，已生成 ${s.vers[s.activeVer].lbl}，可在画面右上角或轨道对比版本`);
     renderAll();
   });
 }
@@ -1479,9 +1704,10 @@ function toggleVidPlay(){
 function updateVidPlayhead(){
   const strip = document.getElementById("vidStrip");
   if(!strip || !strip.clientWidth) return;
-  const x = 16 + (S.vidT / 15) * (strip.clientWidth - 32);
+  const tot = totalVidDur();
+  const x = 16 + (S.vidT / tot) * (strip.clientWidth - 112);
   document.getElementById("vidPlayhead").style.left = `${x}px`;
-  document.getElementById("vidTc").textContent = `00:${String(Math.floor(S.vidT)).padStart(2,'0')}.${Math.floor((S.vidT%1)*10)} / 00:15.0`;
+  document.getElementById("vidTc").textContent = `00:${String(Math.floor(S.vidT)).padStart(2,'0')}.${Math.floor((S.vidT%1)*10)} / 00:${String(tot).padStart(2,'0')}.0`;
 }
 function scrubVid(e){
   const r = e.currentTarget.getBoundingClientRect();
