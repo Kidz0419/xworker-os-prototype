@@ -38,9 +38,23 @@ html,body{
 button,input,textarea,select{font:inherit;color:inherit}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 
-/* Master OS Layout with Persistent Global Super Agent Drawer */
+/* Master OS Layout with Persistent Global Super Agent Drawer & Dedicated Workbench Mode */
 .os{display:grid;grid-template-columns:216px 1fr 316px;height:100vh;width:100vw;overflow:hidden;transition:grid-template-columns .2s ease}
 .os.agent-closed{grid-template-columns:216px 1fr 0px}
+.os.wb-mode{grid-template-columns:0px 1fr 316px}
+.os.wb-mode.agent-closed{grid-template-columns:0px 1fr 0px}
+.os.wb-mode .sidebar{border-right:none}
+
+/* Workbench Back-to-Home & Switcher Controls */
+.wb-back{
+  height:28px;padding:0 9px;border-radius:6px;border:1px solid var(--hairline);background:var(--canvas);
+  color:var(--ink-2);font-size:11.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .14s;
+}
+.wb-back:hover{background:var(--elevated);color:var(--ink);border-color:var(--hairline-strong)}
+.wb-switcher{
+  height:28px;padding:0 8px;border-radius:6px;border:1px solid var(--hairline-strong);background:var(--panel);
+  color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;outline:none;
+}
 
 /* Global Persistent Super Agent Drawer */
 .super-agent{
@@ -720,10 +734,16 @@ button,input,textarea,select{font:inherit;color:inherit}
     <section class="page" id="page-video">
       <header class="sub-top">
         <div class="sub-top-l">
-          <span style="font-weight:600;font-size:13px">视频制片 Agent</span>
+          <button class="wb-back" onclick="go('home')">← 主页</button>
+          <select class="wb-switcher" onchange="go(this.value)" title="切换独立工作台">
+            <option value="video" selected>视频制片 Workbench</option>
+            <option value="ads">广告投放 Workbench</option>
+            <option value="visual">视觉主图 Workbench</option>
+            <option value="listing">Listing 洞察 Workbench</option>
+          </select>
           <span style="color:var(--ink-3)">/</span>
           <select class="field" id="vidSkuSelect" style="width:auto;height:28px;padding:0 10px" onchange="switchVidSku(this.value)"></select>
-          <span class="mono" style="font-size:10.5px;color:var(--amber);background:rgba(229,169,59,.1);padding:2px 7px;border-radius:4px" id="vidStatusTag">ANIMATIC 草稿</span>
+          <span class="mono" style="font-size:10.5px;color:var(--amber);background:rgba(180,83,9,.09);padding:2px 7px;border-radius:4px" id="vidStatusTag">ANIMATIC 草稿</span>
         </div>
         <div class="sub-top-r">
           <button class="btn-ghost" onclick="openNewVideoModal()">+ 新建视频任务</button>
@@ -861,7 +881,13 @@ button,input,textarea,select{font:inherit;color:inherit}
     <section class="page" id="page-ads">
       <header class="sub-top">
         <div class="sub-top-l">
-          <span style="font-weight:600;font-size:13px">广告投放 Agent</span>
+          <button class="wb-back" onclick="go('home')">← 主页</button>
+          <select class="wb-switcher" onchange="go(this.value)" title="切换独立工作台">
+            <option value="video">视频制片 Workbench</option>
+            <option value="ads" selected>广告投放 Workbench</option>
+            <option value="visual">视觉主图 Workbench</option>
+            <option value="listing">Listing 洞察 Workbench</option>
+          </select>
           <div class="sub-tabs">
             <button class="st-tab on" id="atCockpit" onclick="setAdsTab('cockpit')">跨平台托管驾驶舱</button>
             <button class="st-tab" id="atStores" onclick="setAdsTab('stores')">店铺授权与资金护栏</button>
@@ -924,7 +950,13 @@ button,input,textarea,select{font:inherit;color:inherit}
     <section class="page" id="page-visual">
       <header class="sub-top">
         <div class="sub-top-l">
-          <span style="font-weight:600;font-size:13px">视觉主图 Agent</span>
+          <button class="wb-back" onclick="go('home')">← 主页</button>
+          <select class="wb-switcher" onchange="go(this.value)" title="切换独立工作台">
+            <option value="video">视频制片 Workbench</option>
+            <option value="ads">广告投放 Workbench</option>
+            <option value="visual" selected>视觉主图 Workbench</option>
+            <option value="listing">Listing 洞察 Workbench</option>
+          </select>
           <span style="color:var(--ink-3)">/</span>
           <span style="color:var(--ink-2)">法式真丝碎花裙 · Pro 2K 商品套图（6 张 · 168 积分）</span>
         </div>
@@ -944,7 +976,13 @@ button,input,textarea,select{font:inherit;color:inherit}
     <section class="page" id="page-listing">
       <header class="sub-top">
         <div class="sub-top-l">
-          <span style="font-weight:600;font-size:13px">Listing 与选品 Agent</span>
+          <button class="wb-back" onclick="go('home')">← 主页</button>
+          <select class="wb-switcher" onchange="go(this.value)" title="切换独立工作台">
+            <option value="video">视频制片 Workbench</option>
+            <option value="ads">广告投放 Workbench</option>
+            <option value="visual">视觉主图 Workbench</option>
+            <option value="listing" selected>Listing 洞察 Workbench</option>
+          </select>
           <span style="color:var(--ink-3)">/</span>
           <span style="color:var(--ink-2)">Amazon 美区竞品评论挖掘与高转化文案</span>
         </div>
@@ -1222,12 +1260,16 @@ function renderBgJobs(){
 
 function go(p){
   S.page = p;
+  const isDedicatedWb = ["video","ads","visual","listing"].includes(p);
+  document.querySelector(".os").classList.toggle("wb-mode", isDedicatedWb);
+  document.querySelectorAll(".wb-switcher").forEach(sel => { if(isDedicatedWb) sel.value = p; });
   ["home","video","ads","visual","listing","hub"].forEach(k=>{
     document.getElementById("page-"+k).className = `page ${k===p?"active":""}`;
     const nav = document.getElementById("nav-"+k);
     if(nav) nav.className = `nav-item ${k===p?"on":""}`;
   });
   renderAll();
+  setTimeout(updateVidPlayhead, 220);
 }
 
 function renderAll(){
