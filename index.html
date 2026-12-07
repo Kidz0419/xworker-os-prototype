@@ -581,7 +581,15 @@ button,input,textarea,select{font:inherit;color:inherit}
   display:flex;flex-direction:column;gap:7px;font-size:12px;
 }
 .m-tr{display:flex;justify-content:space-between;color:var(--ink-2)}
-.m-tr strong{color:var(--ink);font-weight:500}
+.auto-step{
+  display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--canvas);transition:all .2s;
+}
+.auto-step.run{border-color:rgba(37,99,235,.4);background:#F5F9FF}
+.auto-step.done{border-color:rgba(15,138,95,.3)}
+.as-ic{width:16px;height:16px;flex-shrink:0;margin-top:1px;display:grid;place-items:center}
+.as-t{font-size:12px;font-weight:600;color:var(--ink)}
+.as-d{font-size:11px;color:var(--ink-2);margin-top:2px}
 
 .toast{
   position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-8px);
@@ -952,10 +960,13 @@ button,input,textarea,select{font:inherit;color:inherit}
       <!-- Sub-View 3B: Store Auth & Guardrails -->
       <div class="scroll-body" id="adsStoresPane" style="display:none">
         <div style="max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
-          <div>
-            <div class="eyebrow" style="color:var(--emerald)">Official OAuth 2.0 · Zero Association Risk</div>
-            <h2 style="margin:0;font-size:20px;font-weight:600">店铺授权与资金安全护栏</h2>
-            <p style="margin:4px 0 0;color:var(--ink-2)">100% 走平台官方 API，不触碰店铺登录环境。可随时切换只读诊断或受控执行。</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+            <div>
+              <div class="eyebrow" style="color:var(--emerald)">Official OAuth 2.0 · Zero Association Risk</div>
+              <h2 style="margin:0;font-size:20px;font-weight:600">店铺授权与资金安全护栏</h2>
+              <p style="margin:4px 0 0;color:var(--ink-2)">100% 走平台官方 API，不触碰店铺登录环境。授权后可直接自动逆向生成整套品牌资产库。</p>
+            </div>
+            <button class="btn-solid" onclick="openAutoBuildModal()">✦ 根据已授权店铺自动生成品牌库</button>
           </div>
           <div class="plat-grid" id="adsPlatGrid"></div>
           <div class="panel-box">
@@ -1071,8 +1082,8 @@ button,input,textarea,select{font:inherit;color:inherit}
           </div>
         </div>
         <div class="sub-top-r">
-          <button class="btn-ghost" onclick="syncStoreSkus()">↻ 从店铺同步 SKU</button>
-          <button class="btn-solid" onclick="openAddSkuModal()">+ 录入新 SKU</button>
+          <button class="btn-ghost" onclick="openAutoBuildModal()">✦ 从授权店铺自动生成品牌库</button>
+          <button class="btn-solid" onclick="openAddSkuModal()">+ 手动录入 SKU</button>
         </div>
       </header>
 
@@ -1314,6 +1325,27 @@ button,input,textarea,select{font:inherit;color:inherit}
   </div>
 
 
+</div>
+
+<!-- Modal 5: Auto-Generate Brand & SKU Hub from Authorized Stores -->
+<div class="modal-bg" id="autoBuildModal">
+  <div class="modal" style="width:520px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div class="mono" style="font-size:10px;color:var(--signal);letter-spacing:.06em;text-transform:uppercase">Zero-Setup Auto Onboarding</div>
+        <h3 style="margin:2px 0 0;font-size:15.5px">根据已授权店铺自动生成品牌资产库</h3>
+      </div>
+      <button class="btn-ghost" style="height:24px;padding:0 7px" onclick="closeModal('autoBuildModal')">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink-2)">
+      Super Agent 正在通过官方只读 API 逆向解析店铺主页、在售 Listing、买家评论与历史高 ROAS 广告素材，无需手动填表：
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px" id="autoBuildSteps"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+      <span class="mono" style="font-size:11px;color:var(--ink-3)" id="autoBuildStatus">正在连接官方 API...</span>
+      <button class="btn-solid" id="autoBuildDoneBtn" disabled onclick="finishAutoBuild()">生成中...</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2267,8 +2299,81 @@ function renderAdsPage(){
 function toggleStore(id){
   const p = S.platforms.find(x=>x.id===id);
   p.ok = !p.ok;
-  toast(p.ok ? `${p.name} 官方 OAuth 授权成功` : `已断开 ${p.name}`);
   renderAll();
+  if(p.ok){
+    toast(`${p.name} 官方 OAuth 授权成功，正在自动提取店铺品牌与商品资产...`);
+    setTimeout(()=> openAutoBuildModal(p.name), 450);
+  } else {
+    toast(`已断开 ${p.name}`);
+  }
+}
+
+/* Auto-Generate Brand & SKU Hub from Authorized Stores */
+let autoBuildTimers = [];
+function openAutoBuildModal(sourceStore){
+  autoBuildTimers.forEach(clearTimeout); autoBuildTimers = [];
+  const modal = document.getElementById("autoBuildModal");
+  const doneBtn = document.getElementById("autoBuildDoneBtn");
+  const statusEl = document.getElementById("autoBuildStatus");
+  doneBtn.disabled = true; doneBtn.textContent = "自动构建中...";
+  statusEl.textContent = sourceStore ? `正在解析 ${sourceStore} 店铺数据...` : "正在扫描全部已授权店铺...";
+  modal.classList.add("open");
+
+  const steps = [
+    { title:"01 · 提取品牌视觉 DNA", desc:"从 Brand Store 与店铺主页提取 LUNA Logo、3 色板（#14171F / #F5EFE6 / #C97A7E）与地中海自然调性" },
+    { title:"02 · 同步在售 SKU、主图参考组与库存", desc:"通过 SP-API / Shop API 同步在售商品，新发现并入库「地中海手工编织遮阳草帽（B0GZ55K8）」" },
+    { title:"03 · 逆向提炼核心卖点与平台禁词", desc:"解析近 90 天 320 条评论与五点描述，自动生成卖点知识标签及防封链合规禁词护栏" },
+    { title:"04 · 归档高 ROAS 爆款素材与模特锚点", desc:"导入历史 Top 转化素材至沉淀素材库，自动锁定高频出镜模特 Emma 为一致性锚点" }
+  ];
+
+  let curStep = 0;
+  function paint(){
+    document.getElementById("autoBuildSteps").innerHTML = steps.map((st, i)=>{
+      const done = i < curStep;
+      const run = i === curStep;
+      const ic = done
+        ? `<svg width="14" height="14" fill="none" stroke="#0F8A5F" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`
+        : run ? `<div class="spin"></div>`
+        : `<span style="width:6px;height:6px;border-radius:50%;background:var(--ink-3);display:inline-block"></span>`;
+      return `<div class="auto-step ${done?'done':(run?'run':'')}">
+        <span class="as-ic">${ic}</span>
+        <div><div class="as-t">${st.title}</div><div class="as-d">${st.desc}</div></div>
+      </div>`;
+    }).join("");
+  }
+  paint();
+
+  steps.forEach((_, idx)=>{
+    autoBuildTimers.push(setTimeout(()=>{
+      curStep = idx + 1;
+      paint();
+      if(curStep === 2 && !S.skus.some(x=>x.asin==="B0GZ55K8")){
+        S.skus.unshift({
+          id:"sku_auto_hat", name:"地中海手工编织遮阳草帽（店铺自动同步）", category:"配饰 · 防晒帽",
+          asin:"B0GZ55K8", skuCode:"LN-HT-055", price:"$28.9", cost:"$8.4", margin:"71%", breakEvenAcos:"46%",
+          invDays:38, fbaQty:520, inboundQty:300, status:"new",
+          img:"./demo_assets/shot4.jpg", refs:["./demo_assets/shot4.jpg","./demo_assets/shot1.jpg"],
+          points:["UPF50+ 物理防晒大帽檐","可折叠塞入随身包不变形","天然拉菲草手工编织"],
+          bans:["100%防紫外线","医疗防晒"], channels:["Amazon US","TikTok Shop"],
+          amzBud:"待开投", tkBud:"待开投", metaBud:"—", gglBud:"—", amzNote:"刚从店铺同步", tkNote:"可一键套用模板", activeAds:false
+        });
+        S.selectedSkuId = "sku_auto_hat";
+        renderAll();
+      }
+      if(curStep === steps.length){
+        statusEl.textContent = "✓ 品牌资产库已自动构建完成（4/4）";
+        doneBtn.disabled = false;
+        doneBtn.textContent = "查看已生成的品牌资产库 →";
+      }
+    }, 650 * (idx + 1)));
+  });
+}
+
+function finishAutoBuild(){
+  closeModal("autoBuildModal");
+  go("hub");
+  setHubTab("sku");
+  toast("品牌资产库已根据店铺信息自动生成完毕，并已同步至全站 @ 提及列表");
 }
 
 /* Visual Page */
