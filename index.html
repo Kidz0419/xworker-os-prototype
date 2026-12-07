@@ -566,6 +566,42 @@ button,input,textarea,select{font:inherit;color:inherit}
 .swatch{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:6px;border:1px solid var(--hairline);background:var(--canvas);font-family:var(--f-mono);font-size:11px}
 .swatch i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.1);display:inline-block}
 
+/* =========================================================
+   PAGE 7 & 8: FINANCIAL WORKSPACE (LianLian Treasury + XCard)
+   ========================================================= */
+.fin-wrap{max-width:1080px;display:flex;flex-direction:column;gap:16px}
+.curr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.curr-card{
+  background:var(--panel);border:1px solid var(--hairline);border-radius:10px;padding:13px 15px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.curr-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--f-mono);font-size:11px;color:var(--ink-3)}
+.curr-val{font-family:var(--f-mono);font-size:20px;font-weight:600;color:var(--ink);margin-top:2px}
+.curr-sub{font-size:11px;color:var(--ink-2)}
+
+.profit-table{width:100%;border-collapse:collapse;font-size:12px}
+.profit-table th{
+  text-align:left;padding:9px 12px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;
+  color:var(--ink-3);border-bottom:1px solid var(--hairline);font-weight:500;background:var(--canvas);
+}
+.profit-table td{padding:11px 12px;border-bottom:1px solid var(--hairline);color:var(--ink-2)}
+.profit-table tr:last-child td{border-bottom:none}
+.profit-table td strong{color:var(--ink);font-weight:600}
+
+.xcard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.xcard{
+  background:var(--panel);border:1px solid var(--hairline);border-radius:12px;padding:15px;
+  display:flex;flex-direction:column;gap:12px;transition:all .15s;
+}
+.xcard.frozen{opacity:.62;border-style:dashed}
+.xc-face{
+  border-radius:9px;padding:14px;background:linear-gradient(135deg,#14171F,#283044);color:#fff;
+  display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;
+}
+.xcard.frozen .xc-face{background:linear-gradient(135deg,#525B6C,#717B8E)}
+.xc-bar{height:5px;border-radius:99px;background:var(--elevated);overflow:hidden}
+.xc-bar-fill{height:100%;background:var(--signal);border-radius:99px}
+
 /* Modal */
 .modal-bg{
   position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(6px);
@@ -667,6 +703,24 @@ button,input,textarea,select{font:inherit;color:inherit}
             已授权店铺
           </span>
           <span class="mono" style="font-size:10px;color:var(--emerald)" id="sbStoreCount">3 LIVE</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Financial Workspace</div>
+        <button class="nav-item" id="nav-treasury" onclick="go('treasury')">
+          <span class="ni-l">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            连连账户与利润
+          </span>
+          <span class="mono" style="font-size:10px;color:var(--emerald)">$84k</span>
+        </button>
+        <button class="nav-item" id="nav-xcard" onclick="go('xcard')">
+          <span class="ni-l">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4M15 15h2"/></svg>
+            XCard 虚拟卡
+          </span>
+          <span class="mono" style="font-size:10px;color:var(--ink-3)" id="sbCardCount">3卡</span>
         </button>
       </div>
     </div>
@@ -1205,6 +1259,141 @@ button,input,textarea,select{font:inherit;color:inherit}
       </div>
     </section>
 
+    <!-- =====================================================
+         PAGE 7: FINANCIAL WORKSPACE — LIANLIAN TREASURY & SKU PROFIT
+         ===================================================== -->
+    <section class="page" id="page-treasury">
+      <header class="sub-top">
+        <div class="sub-top-l">
+          <span style="font-weight:600;font-size:13px">连连账户与 SKU 真实利润</span>
+          <span style="color:var(--ink-3)">/</span>
+          <span style="color:var(--ink-2)">多币种资金池 · 本币直付免汇损 · 广告/库存/回款自动对账</span>
+        </div>
+        <div class="sub-top-r">
+          <button class="btn-ghost" onclick="toast('已锁定当前优享汇率 USD/CNY 7.28（有效期 24h），可直接用于结汇或付供应商')">锁汇 / 结汇 (7.28)</button>
+          <button class="btn-solid" onclick="go('xcard')">管理 XCard 广告卡 →</button>
+        </div>
+      </header>
+
+      <div class="scroll-body">
+        <div class="fin-wrap">
+          <div class="curr-grid">
+            <div class="curr-card">
+              <div class="curr-top"><span>USD · 美元账户</span><span style="color:var(--emerald)">本币直付</span></div>
+              <div class="curr-val">$84,260.40</div>
+              <div class="curr-sub">Amazon US 待结算 $32,400</div>
+            </div>
+            <div class="curr-card">
+              <div class="curr-top"><span>EUR · 欧元账户</span><span style="color:var(--emerald)">0 汇损</span></div>
+              <div class="curr-val">€18,420.00</div>
+              <div class="curr-sub">直付 Meta EU 广告卡</div>
+            </div>
+            <div class="curr-card">
+              <div class="curr-top"><span>JPY · 日元账户</span><span>日本站</span></div>
+              <div class="curr-val">¥1,420,000</div>
+              <div class="curr-sub">待开投日本站备用金</div>
+            </div>
+            <div class="curr-card">
+              <div class="curr-top"><span>CNY · 境内备付</span><span>供应链</span></div>
+              <div class="curr-val">¥215,800</div>
+              <div class="curr-sub">下周补货尾款待付 ¥60,800</div>
+            </div>
+          </div>
+
+          <div class="sd-card" style="padding:0;overflow:hidden">
+            <div style="padding:14px 16px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <strong style="font-size:13.5px">SKU 级真实净利核算表（近 30 天 · 四源自动对账）</strong>
+                <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px">自动汇总：店铺回款 − 平台佣金/FBA − 站内广告 − XCard 站外广告 − 采购成本 − 汇损</div>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--emerald)">AUTO-RECONCILED</span>
+            </div>
+            <table class="profit-table">
+              <thead>
+                <tr>
+                  <th>商品 SKU</th><th>30日销售额</th><th>佣金 + FBA</th><th>站内外广告 (含XCard)</th><th>采购 + 头程</th><th>真实净利润</th><th>真实净利率</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>法式碎花真丝连衣裙</strong><div class="mono" style="font-size:10px;color:var(--ink-3)">B0CX92K1</div></td>
+                  <td class="mono">$38,420</td><td class="mono">-$9,605</td><td class="mono">-$8,140</td><td class="mono">-$11,220</td>
+                  <td class="mono"><strong style="color:var(--emerald)">+$9,455</strong></td><td class="mono"><strong style="color:var(--emerald)">24.6%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>复古玫瑰真丝方巾</strong><div class="mono" style="font-size:10px;color:var(--ink-3)">B0AX77Q5</div></td>
+                  <td class="mono">$16,800</td><td class="mono">-$3,864</td><td class="mono">-$2,950</td><td class="mono">-$4,120</td>
+                  <td class="mono"><strong style="color:var(--emerald)">+$5,866</strong></td><td class="mono"><strong style="color:var(--emerald)">34.9%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>地中海亚麻度假套装</strong><div class="mono" style="font-size:10px;color:var(--ink-3)">B0DY11M9 · 测款期</div></td>
+                  <td class="mono">$4,900</td><td class="mono">-$1,225</td><td class="mono">-$1,840</td><td class="mono">-$1,520</td>
+                  <td class="mono"><strong style="color:var(--amber)">+$315</strong></td><td class="mono"><strong style="color:var(--amber)">6.4%</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="brand-grid">
+            <div class="sd-card">
+              <strong style="font-size:13px">未来 30 天现金流预测（回款 vs 补货/广告）</strong>
+              <div class="m-table" style="margin:0">
+                <div class="m-tr"><span>预计平台回款（Amazon + TikTok Shop）</span><strong class="mono" style="color:var(--emerald)">+$64,800</strong></div>
+                <div class="m-tr"><span>预计 XCard 广告支出（按当前日耗）</span><strong class="mono">-$15,900</strong></div>
+                <div class="m-tr"><span>法式碎花裙 500 件补货尾款</span><strong class="mono">-$8,350</strong></div>
+                <div class="m-tr" style="border-top:1px solid var(--hairline);padding-top:6px"><span>预计 30 日净现金增量</span><strong class="mono" style="color:var(--emerald)">+$40,550</strong></div>
+              </div>
+            </div>
+            <div class="sd-card">
+              <strong style="font-size:13px">AI 算力与 SaaS 支出审计（Ramp 范式）</strong>
+              <div class="m-table" style="margin:0">
+                <div class="m-tr"><span>XWorker 共享积分池消耗（本月）</span><strong class="mono">$482</strong></div>
+                <div class="m-tr"><span>第三方 SaaS 订阅（Shopify / 剪辑 / ERP）</span><strong class="mono">$318</strong></div>
+                <div class="m-tr"><span>异常检测：1 笔重复订阅可取消</span><strong class="mono" style="color:var(--crimson)">-$99 / 月</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 8: FINANCIAL WORKSPACE — XCARD VIRTUAL CARDS
+         ===================================================== -->
+    <section class="page" id="page-xcard">
+      <header class="sub-top">
+        <div class="sub-top-l">
+          <span style="font-weight:600;font-size:13px">XCard 企业虚拟卡与事前支出护栏</span>
+          <span style="color:var(--ink-3)">/</span>
+          <span style="color:var(--ink-2)">一渠道一卡 · 本币结算免汇损 · 广告异常自动熔断锁卡</span>
+        </div>
+        <div class="sub-top-r">
+          <button class="btn-solid" onclick="openIssueCardModal()">+ 发行新虚拟卡</button>
+        </div>
+      </header>
+
+      <div class="scroll-body">
+        <div class="fin-wrap">
+          <div class="xcard-grid" id="xcardGrid"></div>
+
+          <div class="sd-card" style="padding:0;overflow:hidden">
+            <div style="padding:13px 16px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:13px">XCard 实时扣款与自动归账流水（已自动打 SKU / 渠道标签）</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-3)">ZERO-TOUCH BOOKKEEPING</span>
+            </div>
+            <table class="profit-table">
+              <thead><tr><th>时间</th><th>商户 / 渠道</th><th>使用卡片</th><th>AI 自动归账标签</th><th>金额</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">今天 14:12</td><td><strong>TikTok For Business US</strong></td><td class="mono">•••• 4821</td><td><span class="sp-tag" style="padding:2px 6px;font-size:10.5px">站外广告 · 法式碎花裙</span></td><td class="mono"><strong>-$180.00</strong></td><td style="color:var(--emerald)">已入账</td></tr>
+                <tr><td class="mono">今天 10:05</td><td><strong>Meta Platforms Ireland</strong></td><td class="mono">•••• 7390</td><td><span class="sp-tag" style="padding:2px 6px;font-size:10.5px">EUR直付 · 0汇损</span></td><td class="mono"><strong>-€120.00</strong></td><td style="color:var(--emerald)">已入账</td></tr>
+                <tr><td class="mono">昨天 23:40</td><td><strong>Unknown SaaS Billing</strong></td><td class="mono">•••• 1094</td><td><span class="sp-tag ban" style="padding:2px 6px;font-size:10.5px">重复订阅预警</span></td><td class="mono" style="color:var(--crimson)"><strong>-$99.00</strong></td><td style="color:var(--amber)">待核实</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- Global Persistent Super Agent Companion (Context-Aware across ALL pages) -->
@@ -1348,6 +1537,27 @@ button,input,textarea,select{font:inherit;color:inherit}
   </div>
 </div>
 
+<!-- Modal 6: Issue New XCard Virtual Card -->
+<div class="modal-bg" id="issueCardModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:15px">发行新 XCard 虚拟卡（事前限额护栏）</h3>
+      <button class="btn-ghost" style="height:24px;padding:0 7px" onclick="closeModal('issueCardModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div><div style="font-size:11px;color:var(--ink-3);margin-bottom:4px">卡片用途 / 绑定渠道</div><input class="field" id="ncName" placeholder="例如：Google Ads 日本站专卡"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><div style="font-size:11px;color:var(--ink-3);margin-bottom:4px">结算币种（本币直付）</div><select class="field" id="ncCurr"><option value="USD">USD 美元</option><option value="EUR">EUR 欧元</option><option value="JPY">JPY 日元</option></select></div>
+        <div><div style="font-size:11px;color:var(--ink-3);margin-bottom:4px">月度硬限额</div><input class="field mono" id="ncLimit" value="3000"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn-ghost" onclick="closeModal('issueCardModal')">取消</button>
+      <button class="btn-solid" onclick="confirmIssueCard()">立即发卡（0 开卡费）</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1429,6 +1639,11 @@ let S = {
     { id:"meta",code:"META",name:"Meta BM · LUNA", apis:"Marketing API + CAPI", ok:true, desc:"授权广告账户与像素归因，支持多语种素材 A/B 测款。" },
     { id:"ggl", code:"GGL", name:"Google Ads + GMC", apis:"Google Ads API + Feed", ok:false, desc:"同步商品 Feed，支持 PMax 与 YouTube Shorts 视频投放。" }
   ],
+  xcards: [
+    { id:"xc1", name:"TikTok US 广告专卡", last4:"4821", curr:"USD", sym:"$", used:3420, limit:5000, merchant:"仅限 TikTok Ads", frozen:false },
+    { id:"xc2", name:"Meta EU 欧元专卡", last4:"7390", curr:"EUR", sym:"€", used:1860, limit:4000, merchant:"仅限 Meta · 0汇损", frozen:false },
+    { id:"xc3", name:"AI 算力与 SaaS 专卡", last4:"1094", curr:"USD", sym:"$", used:800, limit:1500, merchant:"SaaS & API 白名单", frozen:false }
+  ],
   inbox: [
     { id:"a1", tag:"广告 Agent · 止血", tagCls:"red", img:"./demo_assets/shot3.jpg",
       title:"Amazon 14 个搜索词近 30 天 0 转化，建议批量否定", desc:"预计本周立省 $320，已按词根过滤误伤风险。", btn:"批准否词 (+$320)", done:false },
@@ -1474,7 +1689,7 @@ function go(p){
   const isDedicatedWb = ["video","ads","visual","listing"].includes(p);
   document.querySelector(".os").classList.toggle("wb-mode", isDedicatedWb);
   document.querySelectorAll(".wb-switcher").forEach(sel => { if(isDedicatedWb) sel.value = p; });
-  ["home","video","ads","visual","listing","hub"].forEach(k=>{
+  ["home","video","ads","visual","listing","hub","treasury","xcard"].forEach(k=>{
     document.getElementById("page-"+k).className = `page ${k===p?"active":""}`;
     const nav = document.getElementById("nav-"+k);
     if(nav) nav.className = `nav-item ${k===p?"on":""}`;
@@ -1508,7 +1723,58 @@ function renderAll(){
   renderAdsPage();
   renderVisualPage();
   renderHubPage();
+  renderXCards();
   renderSuperAgent();
+}
+
+function renderXCards(){
+  document.getElementById("sbCardCount").textContent = `${S.xcards.length}卡`;
+  document.getElementById("xcardGrid").innerHTML = S.xcards.map(c=>{
+    const pct = Math.min(100, Math.round((c.used / c.limit) * 100));
+    return `
+      <div class="xcard ${c.frozen?'frozen':''}">
+        <div class="xc-face">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;font-weight:600">${c.name}</span>
+            <span class="mono" style="font-size:10px;opacity:.8">${c.curr}</span>
+          </div>
+          <div class="mono" style="font-size:16px;letter-spacing:.12em">•••• •••• •••• ${c.last4}</div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;opacity:.8">
+            <span>${c.merchant}</span><span>${c.frozen?'已冻结':'护栏保护中'}</span>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px">
+            <span style="color:var(--ink-2)">本月限额使用</span>
+            <strong class="mono">${c.sym}${c.used.toLocaleString()} / ${c.sym}${c.limit.toLocaleString()}</strong>
+          </div>
+          <div class="xc-bar"><div class="xc-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px">
+          <button class="btn-ghost" style="flex:1;justify-content:center" onclick="toggleFreezeCard('${c.id}')">${c.frozen?'恢复启用':'一键冻结'}</button>
+          <button class="btn-ghost" onclick="toast('已复制虚拟卡号与安全码（仅本会话可见）')">查看卡密</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+function toggleFreezeCard(id){
+  const c = S.xcards.find(x=>x.id===id);
+  c.frozen = !c.frozen;
+  toast(c.frozen ? `已立即冻结 ${c.name}（•••• ${c.last4}），拦截一切后续扣款` : `已恢复启用 ${c.name}`);
+  renderXCards();
+}
+function openIssueCardModal(){ document.getElementById("issueCardModal").classList.add("open"); }
+function confirmIssueCard(){
+  const name = document.getElementById("ncName").value.trim() || "Google Ads 日本站专卡";
+  const curr = document.getElementById("ncCurr").value;
+  const limit = Number(document.getElementById("ncLimit").value) || 3000;
+  const sym = curr==="EUR" ? "€" : (curr==="JPY" ? "¥" : "$");
+  const last4 = String(Math.floor(1000 + Math.random()*9000));
+  S.xcards.unshift({ id:"xc_"+Date.now(), name, last4, curr, sym, used:0, limit, merchant:"新建渠道白名单", frozen:false });
+  closeModal("issueCardModal");
+  toast(`已即时发行新 XCard「${name}」（•••• ${last4}），月限额 ${sym}${limit}`);
+  renderAll();
 }
 
 /* Persistent Context-Aware Super Agent */
@@ -1579,6 +1845,30 @@ const PAGE_CTX = {
         body:"可以直接复用「法式碎花裙」跑通的 4 镜视频模板与广告人群包，10 分钟内冷启动测款。",
         actions:[
           { label:"发起新品冷启动", fn:"go('home');quickMission('launch')" }
+        ]}
+    ]
+  },
+  treasury: {
+    label: "连连账户 · AI CFO 模式",
+    quicks: ["锁定当前 7.28 汇率", "查看 XCard 广告虚拟卡"],
+    proactive: () => [
+      { tag:"AI CFO · 汇率与利润洞察", title:"USD/CNY 触达 7.28 高位，且发现 1 笔重复 SaaS 扣费",
+        body:"建议现在锁定 $30,000 远期结汇额度用于下周 500 件补货尾款；同时法式碎花裙真实净利率达 24.6%，可安全支撑 TikTok 扩量。",
+        actions:[
+          { label:"一键锁汇 7.28", fn:"toast('已锁定 $30,000 结汇汇率 7.28')" },
+          { label:"去 XCard 冻结异常卡", fn:"go('xcard')" }
+        ]}
+    ]
+  },
+  xcard: {
+    label: "XCard 虚拟卡 · 事前风控",
+    quicks: ["发行一张日本站广告卡", "查看 SKU 真实净利"],
+    proactive: () => [
+      { tag:"支出风控告警", title:"SaaS 专卡（•••• 1094）存在 1 笔 $99 重复订阅",
+        body:"系统自动对账发现昨天 23:40 产生一笔疑似重复 SaaS 扣费，建议核实或临时冻结该卡。",
+        actions:[
+          { label:"临时冻结 •••• 1094", fn:"toggleFreezeCard('xc3')" },
+          { label:"发行新渠道专卡", fn:"openIssueCardModal()" }
         ]}
     ]
   }
